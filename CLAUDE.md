@@ -20,7 +20,9 @@ Open http://localhost:8000. The service worker needs https or localhost.
 `bonus()` holds the habitat majority bonuses from the official rule book. Test: the example on page 9 must give 98, 97 and 95 points.
 Players type the wildlife points. The app does not know the scoring cards.
 
-## Update
+## Deploy
+
+GitHub Pages serves the root of `main`. A push to `main` deploys.
 
 When you change any file, raise the version in `CACHE` in `sw.js`. If you do not, installed apps keep the old files.
 Keep the `kaskadie-` prefix in storage and cache names. Other games on the same domain share the storage.
