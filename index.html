@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaskádie – počítadlo bodů</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1f5a3c">
+<meta name="apple-mobile-web-app-title" content="Cascadia">
+<style>
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(baloo-2-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(baloo-2-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+footer{max-width:760px;margin:auto;padding:0 16px 32px;font-size:14px}
+:root{color-scheme:light dark;--bg:light-dark(#1f5a3c,#0d2a1c);--card:light-dark(#fff,#184030);--ink:light-dark(#10291c,#eefaf1);--soft:light-dark(#e0efe3,#28594a);--mute:light-dark(#4b6656,#aecbb9);--hot:#ff7a59;--hotink:#3a0f04;--line:light-dark(#c6decc,#33695a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main,.in{max-width:760px;margin:auto;padding-inline:16px}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,8vw,48px)}h2{font-size:20px}h1:focus{outline:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;cursor:pointer;font-weight:700;background:var(--soft);color:var(--ink);touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);color:var(--hotink);padding:10px 22px;font-size:18px}
+.ghost{background:#ffffff24;color:#fff;padding:10px 18px}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:16px;margin-top:14px}
+.card small,.hint{color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:linear-gradient(#cfe8f3,#ffe3c4)}.hero svg{display:block;width:100%;height:clamp(170px,38vw,270px)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 3px 6px}
+.tabs button{flex:none;padding:6px 14px;background:#ffffff24;color:#fff}.tabs [aria-current]{background:#fff;color:#10291c}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:10px 0 2px}
+.head .big{font-size:52px;line-height:.9;text-align:right}.head span{display:block;font-size:14px}
+.num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.num [aria-pressed=true]{background:var(--hot);color:var(--hotink)}
+.step{display:grid;grid-template-columns:48px 40px 48px;align-items:center;text-align:center;flex:none}
+.step button{font-size:24px;height:48px;padding:0}.step b{font-size:22px}
+.pts{font-weight:700;white-space:nowrap}
+input[type=text]{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 14px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label{font-size:14px;font-weight:700}.fields input{text-align:center;font-size:20px;font-weight:700;padding:0 6px}
+.names{display:grid;gap:10px;margin-top:14px}.names label{display:grid;gap:4px;font-weight:700}
+.check{display:flex;gap:12px;align-items:start;cursor:pointer}.check input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--hot)}.check small{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:20px 0 40px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;align-items:end}
+.bar .big{font-size:24px}.bar div{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft)}
+.bar div i{display:block;height:100%;border-radius:6px;background:#4b9b62}.bar.w div i{background:var(--hot)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+thead th{border:0}th:first-child{text-align:left;position:sticky;left:0;background:var(--card);white-space:normal;min-width:112px;font-weight:600}
+tfoot th,tfoot td{font-weight:700;font-size:19px;border-top:3px solid var(--ink)}
+.games{display:grid;gap:10px;margin-top:14px}.games button{background:var(--card);color:var(--ink);text-align:left;padding:14px 16px;border-radius:18px;font-weight:400;overflow-wrap:anywhere}
+.games strong,.games small,.games span{display:block}.games strong{font:700 21px/1.2 "Baloo 2",Nunito,sans-serif;margin:2px 0}.games small{color:var(--mute);font-size:14px}
+#toast{position:fixed;inset:auto 16px 16px;max-width:420px;margin:auto;background:#fff;color:#10291c;border-radius:14px;padding:10px 10px 10px 18px;box-shadow:0 8px 30px #0006}
+#toast button{background:#1f5a3c;color:#fff;padding:0 16px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="hero" id="hero"><svg viewBox="0 0 800 270" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Medvěd v horách u řeky">
+<circle cx="590" cy="84" r="46" fill="#fff1d6"/>
+<path d="M60 230L230 60 330 160 430 40 620 230Z" fill="#7d8fae"/><path d="M430 40L389 89 412 82 430 98 450 82 474 84Z" fill="#fff"/><path d="M230 60L188 102 212 98 230 112 248 98 271 101Z" fill="#fff"/>
+<path d="M0 190Q150 140 330 186T800 170V270H0Z" fill="#4b9b62"/>
+<defs><g id="tree"><path d="M-5 0H5V16H-5Z" fill="#6b4630"/><path d="M0-78L22-40H12L30-10H-30L-12-40H-22Z" fill="#2c6e49"/></g></defs>
+<use href="#tree" x="236" y="190"/><use href="#tree" x="286" y="204"/><use href="#tree" x="516" y="190"/><use href="#tree" x="566" y="202"/><use href="#tree" x="110" y="184"/><use href="#tree" x="690" y="184"/>
+<g transform="translate(400 176)"><path d="M-52 80Q-56 14 0 10T52 80Z" fill="#6f4a33"/><g fill="#7d5539"><circle cx="-26" cy="-28" r="12"/><circle cx="26" cy="-28" r="12"/><circle r="37"/></g><ellipse cy="13" rx="17" ry="13" fill="#d9b48f"/><g fill="#1c1420"><circle cx="-14" cy="-6" r="4"/><circle cx="14" cy="-6" r="4"/><path d="M-7 6H7L0 13Z"/></g></g>
+<path d="M0 226Q50 212 100 226T200 226T300 226T400 226T500 226T600 226T700 226T800 226V270H0Z" fill="#3b8fc2"/>
+<path d="M0 248Q50 236 100 248T200 248T300 248T400 248T500 248T600 248T700 248T800 248V272H0Z" style="fill:var(--bg)"/>
+</svg></div>
+<main id="app"></main>
+<footer><p id="off" role="status" data-cs="Připravuji offline režim…" data-en="Preparing offline mode…">Připravuji offline režim…</p><p id="tip" hidden data-cs="iPhone: v Safari klepni na Sdílet a „Přidat na plochu“. Android: v nabídce Chromu zvol „Instalovat aplikaci“. Pak aplikaci jednou otevři z ikony ještě s internetem." data-en="iPhone: in Safari, tap Share and “Add to Home Screen”. Android: in the Chrome menu, choose “Install app”. Then open the app once from its icon while you are still online.">iPhone: v Safari klepni na Sdílet a „Přidat na plochu“. Android: v nabídce Chromu zvol „Instalovat aplikaci“. Pak aplikaci jednou otevři z ikony ještě s internetem.</p></footer>
+<div id="toast" class="row" role="status" hidden><span id="msg"></span><button id="undo" data-a="undo" data-cs="Vrátit" data-en="Undo">Vrátit</button></div>
+<script>
+{
+// Klíče musí být jiné než u ostatních her: všechny běží na stejné doméně a sdílejí localStorage
+const KEY='kaskadie-v1',HKEY='kaskadie-historie-v1',LKEY='kaskadie-lang',$=s=>document.querySelector(s);
+let lang='cs';try{if(localStorage.getItem(LKEY)==='en')lang='en'}catch{}
+const L=(cs,en)=>lang==='en'?en:cs;
+// Texty mimo #app, které render() nepřekresluje
+function setLang(l){
+ lang=l;document.documentElement.lang=l;
+ document.title=L('Kaskádie – počítadlo bodů','Cascadia – score counter');
+ $('#hero svg').setAttribute('aria-label',L('Medvěd v horách u řeky','A bear in the mountains by a river'));
+ document.querySelectorAll('[data-cs]').forEach(e=>e.textContent=e.dataset[l]);
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const word=n=>lang==='en'?(n===1?'point':'points'):n===1?'bod':n>1&&n<5?'body':'bodů';
+const MAX=4;
+// w = body za zvířata, h = velikost největšího biotopu, t = žetony přírody
+const blank=(name='')=>({name,w:[0,0,0,0,0],h:[0,0,0,0,0],t:0});
+const fresh=()=>({n:2,maj:true,scr:0,p:Array.from({length:MAX},()=>blank())});
+let S=fresh(),undo=null,timer,view=null; // view: null = hra, 'list' = historie, jinak id uložené hry
+function hist(){try{const h=JSON.parse(localStorage.getItem(HKEY));return Array.isArray(h)?h.filter(g=>g?.id&&g.S?.p?.length>=g.S.n):[]}catch{return[]}}
+function setHist(h){try{localStorage.setItem(HKEY,JSON.stringify(h));return true}catch{return false}}
+// Spočítá něco nad uloženou hrou stejnými funkcemi jako nad rozehranou
+function withGame(g,fn){const keep=S;S=g.S;try{return fn()}finally{S=keep}}
+const when=t=>new Date(t).toLocaleString(L('cs-CZ','en-GB'),{weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+
+const W=[['Medvědi','Bears'],['Wapiti','Elk'],['Lososi','Salmon'],['Káňata','Hawks'],['Lišky','Foxes']];
+const H=[['Hory','Mountains'],['Lesy','Forests'],['Prérie','Prairies'],['Mokřady','Wetlands'],['Řeky','Rivers']];
+const solo=()=>S.n===1;
+const nm=i=>S.p[i].name.trim()||L('Hráč ','Player ')+(i+1);
+const ids=()=>[...Array(S.n).keys()];
+const cur=()=>ids()[S.scr-1];
+const last=()=>S.n+1;
+// Bonusy za jeden biotop podle pravidel, v = velikosti všech hráčů
+function bonus(v){
+ if(v.length===1)return[v[0]>=7?2:0];
+ const top=Math.max(...v),lead=v.filter(x=>x===top).length,rest=Math.max(0,...v.filter(x=>x<top));
+ if(!top)return v.map(()=>0);
+ if(v.length===2)return v.map(x=>x===top?3-lead:0);
+ const second=lead===1&&rest>0&&v.filter(x=>x===rest).length===1;
+ return v.map(x=>x===top?Math.max(1,4-lead):second&&x===rest?1:0);
+}
+const bon=(i,k)=>S.maj?bonus(ids().map(j=>S.p[j].h[k]))[i]:0;
+const base=i=>sum(S.p[i].w)+sum(S.p[i].h)+S.p[i].t;
+const bonAll=i=>sum(H.map((_,k)=>bon(i,k)));
+const total=i=>base(i)+bonAll(i);
+
+const block=(k,names,title,note,len,i)=>`<section class="card"><div class="row"><h2>${title}</h2><span class="pts" data-m="${k}"></span></div><small>${note}</small><div class="fields two">${names.map((n,j)=>`<div><label for="${k}-${j}">${L(...n)}</label><input type="text" id="${k}-${j}" data-f="${k}" data-j="${j}" inputmode="numeric" enterkeyhint="next" maxlength="${len}" autocomplete="off" placeholder="0" value="${S.p[i][k][j]||''}"></div>`).join('')}</div></section>`;
+
+const setup=()=>`<div class="head"><h1 tabindex="-1">${L('Kaskádie: počítadlo bodů','Cascadia: score counter')}</h1><button class="ghost" style="flex:none" data-a="lang" lang="${L('en','cs')}">${L('English','Česky')}</button></div>
+<section class="card"><h2>${L('Kolik vás hraje?','How many players?')}</h2><div class="num">${[1,2,3,4].map(n=>`<button data-a="n" data-n="${n}" aria-pressed="${n===S.n}" aria-label="${L('Počet hráčů: ','Number of players: ')}${n}">${n}</button>`).join('')}</div>
+<div class="names">${ids().map(i=>`<label for="name${i}">${solo()?L('Tvoje jméno','Your name'):L('Hráč ','Player ')+(i+1)}<input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" value="${esc(S.p[i].name)}" placeholder="${L('Jméno','Name')}"></label>`).join('')}</div></section>
+<section class="card"><label class="check" for="maj"><input type="checkbox" id="maj" ${S.maj?'checked':''}><span><strong>${L('Počítat bonusy za biotopy','Count habitat bonuses')}</strong><small>${solo()?L('2 body za každý biotop se 7 a více dílky.','2 points for each habitat with 7 or more tiles.'):L('Body navíc za největší biotop každého druhu. V rodinné variantě je můžete vynechat.','Extra points for the largest habitat of each type. You can leave them out in the family variant.')}</small></span></label></section>
+<div class="nav"><button class="ghost" data-a="hist">${L('Historie her','Game history')}</button><button class="go" data-a="go" data-s="1">${L('Začít počítat','Start counting')}</button></div>`;
+
+const player=i=>block('w',W,L('Zvířata','Wildlife'),L('Zadej body za každý druh podle karet bodování.','Enter the points for each animal from the scoring cards.'),3,i)
++block('h',H,L('Biotopy','Habitats'),L('Zadej počet dílků ve své největší souvislé oblasti každého biotopu. Každý dílek je 1 bod.','Enter the number of tiles in your largest connected area of each habitat. Each tile is 1 point.')+(S.maj?' '+(solo()?L('Bonus se přičte sám.','The bonus is added for you.'):L('Bonusy se přičtou samy ve výsledcích.','Bonuses are added for you in the results.')):''),2,i)
++`<section class="card"><div class="row"><div><strong>${L('Žetony přírody','Nature tokens')}</strong><br><small>${L('+1 bod za každý nevyužitý','+1 point for each unused one')}</small></div><div class="step"><button data-a="dec" aria-label="${L('Žetony přírody: ubrat','Nature tokens: remove one')}">−</button><b id="t" aria-live="polite"></b><button data-a="inc" aria-label="${L('Žetony přírody: přidat','Nature tokens: add one')}">+</button></div></div></section>`;
+
+const tabs=()=>`<nav class="tabs" aria-label="${L('Obrazovky','Screens')}"><button data-a="go" data-s="0">${L('Hráči','Players')}</button>${ids().map(i=>`<button data-a="go" data-s="${i+1}" ${S.scr===i+1?'aria-current="page"':''}>${esc(nm(i))}</button>`).join('')}<button data-a="go" data-s="${last()}" ${S.scr===last()?'aria-current="page"':''}>${L('Výsledky','Results')}</button></nav>`;
+
+function standing(){
+ const a=ids().map(i=>({i,t:total(i)})),top=Math.max(...a.map(x=>x.t)),tie=a.filter(x=>x.t===top).map(x=>x.i);
+ // Remízu rozhodnou žetony přírody, potom je vítězství společné
+ const f=Math.max(...tie.map(i=>S.p[i].t)),lead=tie.filter(i=>S.p[i].t===f);
+ const rank=x=>1+a.filter(y=>y.t>x.t||(y.t===x.t&&S.p[y.i].t>S.p[x.i].t)).length;
+ a.forEach(x=>x.r=rank(x));a.sort((x,y)=>x.r-y.r);
+ return{a,top,lead,tie};
+}
+const RATE=[[110,'Naprosto mistrovské!','Ascended!'],[100,'Elitní!','Elite!'],[90,'Vynikající!','Excellent!'],[80,'Velmi dobré!','Very good!'],[70,'Už ti to jde!','You\'re getting it!'],[60,'Dobrý začátek!','A good start!']];
+const join=l=>l.map(nm).join(', ').replace(/, ([^,]*)$/,L(' a $1',' and $1'));
+const headline=r=>solo()?`${nm(0)}: ${r.top} ${word(r.top)}`:r.lead.length>1?L('Remíza! Společně vítězí ','It\'s a tie! Shared win: ')+join(r.lead):L(`Vítězí ${nm(r.lead[0])}!`,`${nm(r.lead[0])} wins!`);
+const why=r=>{const p=`${r.top} ${word(r.top)}`;if(solo()){const x=RATE.find(x=>r.top>=x[0]);return x?L(x[1],x[2]):L('Příště to půjde lépe.','Better luck next time.')}return r.tie.length<2?p:r.lead.length>1?p+L(' a stejně žetonů přírody.',' and the same number of nature tokens.'):p+L(', rozhodlo více žetonů přírody.',', more nature tokens decided it.')};
+const bars=r=>r.a.map(x=>`<div class="bar ${r.lead.includes(x.i)?'w':''}"><strong>${solo()?'':x.r+'. '}${esc(nm(x.i))}</strong><span class="big">${x.t}</span><div><i style="width:${x.t/Math.max(1,r.top)*100}%"></i></div></div>`).join('');
+function results(g){
+ const r=standing(),row=(l,f)=>`<tr><th scope="row">${l}</th>${ids().map(i=>`<td>${f(i)}</td>`).join('')}</tr>`;
+ return `<div class="head"><div><h1 tabindex="-1">${esc(headline(r))}</h1><p style="margin-top:8px">${why(r)}</p>${g?`<p>${when(g.t)}</p>`:'<p id="saved"></p>'}</div></div>
+<section class="card">${bars(r)}</section>
+<section class="card"><h2 style="margin-bottom:8px">${L('Rozpis bodů','Score breakdown')}</h2><div class="scroll" tabindex="0" role="region" aria-label="${L('Rozpis bodů','Score breakdown')}"><table><thead><tr><th scope="col"></th>${ids().map(i=>`<th scope="col">${esc(nm(i))}</th>`).join('')}</tr></thead><tbody>${W.map((n,k)=>row(L(...n),i=>S.p[i].w[k])).join('')}${H.map((n,k)=>row(L(...n),i=>S.p[i].h[k])).join('')}${S.maj?H.map((n,k)=>row('Bonus: '+L(...n).toLowerCase(),i=>bon(i,k))).join(''):''}${row(L('Žetony přírody','Nature tokens'),i=>S.p[i].t)}</tbody><tfoot>${row(L('Celkem','Total'),total)}</tfoot></table></div></section>
+<div class="nav">${g?`<button class="ghost" data-a="hist">${L('Zpět na historii','Back to history')}</button><button class="ghost" id="copy" data-a="copy">${L('Kopírovat výsledek','Copy result')}</button><button class="ghost" data-a="del">${L('Smazat hru','Delete game')}</button>`:`<button class="ghost" data-a="go" data-s="${S.scr-1}">${L('Zpět','Back')}</button><button class="ghost" id="copy" data-a="copy">${L('Kopírovat výsledek','Copy result')}</button><button class="ghost" data-a="hist">${L('Historie her','Game history')}</button><button class="go" data-a="new">${L('Nová hra','New game')}</button>`}</div>`;
+}
+
+function history(){
+ const h=hist().sort((a,b)=>b.t-a.t);
+ return `<div class="head"><h1 tabindex="-1">${L('Historie her','Game history')}</h1></div>${h.length?`<div class="games">${h.map(g=>withGame(g,()=>{const r=standing();return `<button data-a="open" data-id="${esc(g.id)}"><small>${when(g.t)}</small><strong>${esc(headline(r))}</strong><span>${solo()?why(r):r.a.map(x=>esc(nm(x.i))+' '+x.t).join(', ')}</span></button>`})).join('')}</div>`:`<section class="card"><h2>${L('Zatím žádná hra','No games yet')}</h2><p style="margin-top:6px">${L('Hra se uloží sama, jakmile zobrazíš výsledky.','A game saves itself when you open the results.')}</p></section>`}
+ <div class="nav"><button class="ghost" data-a="close">${L('Zpět','Back')}</button></div>`;
+}
+// Uloží dohranou hru, při dalších úpravách přepíše stejný záznam
+function record(){
+ if(S.skip)return;
+ const h=hist(),k=h.findIndex(g=>g.id===S.id),end=S.scr===last();
+ if(k<0&&(!end||!ids().some(i=>total(i))))return;
+ if(!S.id)S.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const g={id:S.id,t:k<0?Date.now():h[k].t,S:{n:S.n,maj:S.maj,p:S.p.slice(0,S.n)}};
+ if(k<0)h.push(g);else h[k]=g;
+ const ok=setHist(h);
+ if(end)$('#saved').textContent=ok?L('Uloženo do historie.','Saved to history.'):L('Do historie se nepodařilo uložit, prohlížeč ukládání nepovolil.','Could not save to history. The browser did not allow it.');
+}
+function toast(msg,fn){undo=fn;$('#msg').textContent=msg;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,10000)}
+function render(focus){
+ const g=view&&view!=='list'&&hist().find(g=>g.id===view);
+ S.scr=Math.min(Math.max(0,S.scr),last());
+ $('#hero').hidden=view?!g:S.scr>0&&S.scr<last();
+ const i=cur();
+ $('#app').innerHTML=view?(g?withGame(g,()=>results(g)):history()):S.scr===0?setup():S.scr===last()?tabs()+results():
+  tabs()+`<div class="head"><h1 tabindex="-1">${esc(nm(i))}</h1><div class="big" aria-live="polite"><b id="tot"></b><span id="totw"></span></div></div>${player(i)}
+  <div class="nav"><button class="ghost" data-a="go" data-s="${S.scr-1}">${L('Zpět','Back')}</button><button class="go" data-a="go" data-s="${S.scr+1}">${S.scr+1===last()?L('Zobrazit výsledky','Show results'):L('Další: ','Next: ')+esc(nm(i+1))}</button></div>`;
+ if(!view){paint();$('.tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})}
+ if(focus){scrollTo(0,0);$('h1').focus({preventScroll:true})}
+}
+// Mění jen čísla, aby se při psaní neztrácel fokus
+function paint(){
+ const i=cur();
+ if(i!==undefined){
+  const p=S.p[i],b=solo()?bonAll(i):0,t=base(i)+b,m={w:sum(p.w),h:sum(p.h)+b};
+  $('#tot').textContent=t;$('#totw').textContent=word(t);$('#t').textContent=p.t;$('[data-a=dec]').disabled=!p.t;
+  document.querySelectorAll('[data-m]').forEach(e=>{const n=m[e.dataset.m];e.textContent=n+' '+word(n)});
+ }
+ record();save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+
+const act={
+ lang:()=>{setLang(L('en','cs'));try{localStorage.setItem(LKEY,lang)}catch{}$('#toast').hidden=true;render();$('[data-a=lang]').focus()},
+ n:d=>{S.n=+d.n;render();$(`[data-n="${d.n}"]`).focus()},
+ go:d=>{S.scr=+d.s;$('#toast').hidden=true;render(true)},
+ inc:()=>{S.p[cur()].t++;paint()},
+ dec:()=>{const p=S.p[cur()];p.t=Math.max(0,p.t-1);paint()},
+ new:()=>{const old=JSON.stringify(S);S.p=S.p.map(p=>blank(p.name));S.scr=0;S.id=null;S.skip=false;render(true);toast(L('Body jsou vynulované.','Points are reset.'),()=>{S=JSON.parse(old);view=null})},
+ undo:()=>{undo?.();undo=null;$('#toast').hidden=true;render(true)},
+ hist:()=>{view='list';$('#toast').hidden=true;render(true)},
+ open:d=>{view=d.id;$('#toast').hidden=true;render(true)},
+ close:()=>{view=null;$('#toast').hidden=true;render(true)},
+ del:()=>{const h=hist(),g=h.find(g=>g.id===view);if(!g)return;setHist(h.filter(x=>x!==g));const mine=S.id===g.id;if(mine)S.skip=true;save();view='list';render(true);toast(L('Hra je smazaná.','The game is deleted.'),()=>{setHist([...hist(),g]);if(mine)S.skip=false;save()})},
+ copy:async(d,b)=>{const g=view&&hist().find(g=>g.id===view),txt=()=>{const r=standing();return L('Kaskádie','Cascadia')+(g?', '+when(g.t):'')+': '+headline(r)+'\n'+(solo()?why(r):r.a.map(x=>`${nm(x.i)}: ${x.t}`).join('\n'))};try{await navigator.clipboard.writeText(g?withGame(g,txt):txt());b.textContent=L('Zkopírováno','Copied')}catch{b.textContent=L('Kopírování se nepovedlo','Copy failed')}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset,b)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f){e.preventDefault();const f=[...document.querySelectorAll('[data-f]')],n=f[f.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.name){S.p[+d.name].name=t.value;save()}else if(d.f){const c=t.value.replace(/\D/g,'');if(c!==t.value)t.value=c;S.p[cur()][d.f][+d.j]=+c;paint()}});
+document.addEventListener('change',e=>{if(e.target.id==='maj'){S.maj=e.target.checked;paint()}});
+
+setLang(lang);
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v?.p?.length===MAX)S={...fresh(),...v}}catch{}
+render();
+}
+</script>
+<script>
+{
+const off=document.getElementById('off');
+const say=(cs,en)=>{off.dataset.cs=cs;off.dataset.en=en;off.textContent=off.dataset[document.documentElement.lang]};
+const ready=()=>say('Připraveno k použití offline.','Ready to use offline.');
+document.getElementById('tip').hidden=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(ready).catch(()=>navigator.serviceWorker.controller?ready():say('Offline režim se nepodařilo připravit. Otevři stránku znovu s internetem.','Could not prepare offline mode. Open the page again while online.'));
+else say('Offline režim tu není dostupný. Stránka musí být otevřená přes https.','Offline mode is not available here. Open the page over https.');
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script>
+</body>
+</html>
